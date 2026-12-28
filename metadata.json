@@ -1,0 +1,6 @@
+{
+  "name": "Luma Tour",
+  "description": "A customizable product tour npm package with ambient glow popovers, spotlight rings, React bindings, and a live customization studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "luma-tour",
+  "version": "1.0.0",
+  "description": "Zero-dependency product tour & onboarding library with ambient glow popovers, spotlight rings, full theming, React bindings, and accessibility.",
+  "type": "module",
+  "license": "MIT",
+  "author": "",
+  "keywords": [
+    "tour",
+    "onboarding",
+    "walkthrough",
+    "tooltip",
+    "spotlight",
+    "product-tour",
+    "popover",
+    "react",
+    "typescript",
+    "zero-dependency"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/styles.css",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "test": "npx tsx --test src/position.test.ts",
+    "prepublishOnly": "npm run test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}
