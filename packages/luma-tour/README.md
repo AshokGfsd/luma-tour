@@ -1,5 +1,7 @@
 # luma-tour
 
+**Live Demo:** [https://ashokgfsd.github.io/luma-tour/](https://ashokgfsd.github.io/luma-tour/)
+
 A lightweight, zero-dependency product tour and onboarding library featuring dark glass popovers, customizable ambient spectral glow, crisp spotlight target rings, smart auto-flip positioning, React bindings, and full accessibility.
 
 ## Features
