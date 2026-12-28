@@ -2,14 +2,12 @@ import { useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import {
   formatCssVarsBlock,
-  GLOW_PRESETS,
-  THEME_PRESETS,
-} from '../../packages/luma-tour/src/themes';
-import {
   generateJsonConfig,
   generateReactSnippet,
   generateVanillaSnippet,
-} from '../../packages/luma-tour/src/position';
+  GLOW_PRESETS,
+  THEME_PRESETS,
+} from '../../packages/luma-tour/src/index';
 import type {
   GlowPresetName,
   OverlayClickBehavior,
@@ -17,7 +15,7 @@ import type {
   ProgressStyle,
   ThemePresetName,
   TourTheme,
-} from '../../packages/luma-tour/src/types';
+} from '../../packages/luma-tour/src/index';
 import { DEMO_TOUR_STEPS } from '../data/studioData';
 
 export interface TourBehaviorConfig {
@@ -29,12 +27,14 @@ export interface TourBehaviorConfig {
   showClose: boolean;
   showBack: boolean;
   showSkip: boolean;
+  showNext: boolean;
   showProgress: boolean;
   keyboard: boolean;
   overlayClickBehavior: OverlayClickBehavior;
   loop: boolean;
   smoothScroll: boolean;
   allowInteraction: boolean;
+  requireTargetClick: boolean;
   rememberCompletion: boolean;
   labels: { next: string; back: string; skip: string; done: string };
 }
@@ -197,6 +197,7 @@ export function CustomizerPanel({
       showBack: behavior.showBack,
       showSkip: behavior.showSkip,
       showTitle: behavior.showTitle,
+      showNext: behavior.showNext,
       showProgress: behavior.showProgress,
       defaultPlacement: behavior.defaultPlacement,
       offset: behavior.offset,
@@ -204,7 +205,7 @@ export function CustomizerPanel({
       overlayClickBehavior: behavior.overlayClickBehavior,
       loop: behavior.loop,
       smoothScroll: behavior.smoothScroll,
-      allowInteraction: behavior.allowInteraction,
+      allowInteraction: behavior.allowInteraction || behavior.requireTargetClick,
       rememberCompletion: behavior.rememberCompletion,
       labels: behavior.labels,
     },
@@ -213,6 +214,7 @@ export function CustomizerPanel({
       target,
       title,
       description,
+      ...(behavior.requireTargetClick ? { requireTargetClick: true } : {}),
     })),
   };
 
@@ -578,6 +580,11 @@ export function CustomizerPanel({
                 onChange={(showSkip) => onUpdateBehavior({ showSkip })}
               />
               <SwitchRow
+                label="Show Next button"
+                checked={behavior.showNext}
+                onChange={(showNext) => onUpdateBehavior({ showNext })}
+              />
+              <SwitchRow
                 label="Show progress"
                 checked={behavior.showProgress}
                 onChange={(showProgress) => onUpdateBehavior({ showProgress })}
@@ -617,8 +624,19 @@ export function CustomizerPanel({
               />
               <SwitchRow
                 label="Allow clicking target element"
-                checked={behavior.allowInteraction}
+                checked={behavior.allowInteraction || behavior.requireTargetClick}
                 onChange={(allowInteraction) => onUpdateBehavior({ allowInteraction })}
+              />
+              <SwitchRow
+                label="Require target click to advance"
+                checked={behavior.requireTargetClick}
+                onChange={(requireTargetClick) =>
+                  onUpdateBehavior({
+                    requireTargetClick,
+                    showNext: !requireTargetClick,
+                    allowInteraction: requireTargetClick ? true : behavior.allowInteraction,
+                  })
+                }
               />
               <SwitchRow
                 label="Loop back to first step"

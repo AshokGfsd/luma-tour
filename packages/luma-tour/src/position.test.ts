@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canJumpToStep,
   computePopoverPosition,
   computeProgressPercent,
   computeSpotlightRect,
@@ -10,9 +11,11 @@ import {
   generateVanillaSnippet,
   getNextIndex,
   getPrevIndex,
+  isStepForwardLocked,
   makeRect,
   parsePlacement,
   resolveSide,
+  shouldShowNextButton,
 } from './position';
 import { resolveTheme, THEME_PRESETS, themeToCssVars } from './themes';
 import type { TourStep } from './types';
@@ -159,3 +162,31 @@ test('snippet generators produce valid Vanilla, React, and JSON output', () => {
   assert.equal(parsed.id, 'demo-tour');
   assert.equal(parsed.steps.length, 1);
 });
+
+test('isStepForwardLocked returns true only when requireTargetClick is true', () => {
+  assert.equal(isStepForwardLocked(null), false);
+  assert.equal(isStepForwardLocked(undefined), false);
+  assert.equal(isStepForwardLocked({}), false);
+  assert.equal(isStepForwardLocked({ requireTargetClick: false }), false);
+  assert.equal(isStepForwardLocked({ requireTargetClick: true }), true);
+});
+
+test('shouldShowNextButton respects explicit showNext and hides by default when requireTargetClick is true', () => {
+  assert.equal(shouldShowNextButton({}, true), true);
+  assert.equal(shouldShowNextButton({}, false), false);
+  assert.equal(shouldShowNextButton({ showNext: false }, true), false);
+  assert.equal(shouldShowNextButton({ showNext: true }, false), true);
+  assert.equal(shouldShowNextButton({ requireTargetClick: true }, true), false);
+  assert.equal(shouldShowNextButton({ requireTargetClick: true, showNext: true }, false), true);
+  assert.equal(shouldShowNextButton({ requireTargetClick: false }, true), true);
+});
+
+test('canJumpToStep blocks forward jumps on locked steps while allowing backward navigation', () => {
+  assert.equal(canJumpToStep(1, 1, {}), false);
+  assert.equal(canJumpToStep(1, 2, {}), true);
+  assert.equal(canJumpToStep(1, 0, {}), true);
+  assert.equal(canJumpToStep(1, 2, { requireTargetClick: true }), false);
+  assert.equal(canJumpToStep(1, 0, { requireTargetClick: true }), true);
+  assert.equal(canJumpToStep(1, 1, { requireTargetClick: true }), false);
+});
+

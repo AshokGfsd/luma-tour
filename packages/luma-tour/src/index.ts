@@ -7,6 +7,7 @@ export {
   formatCssVarsBlock,
 } from './themes';
 export {
+  canJumpToStep,
   computePopoverPosition,
   computeProgressPercent,
   computeSpotlightRect,
@@ -16,9 +17,11 @@ export {
   generateVanillaSnippet,
   getNextIndex,
   getPrevIndex,
+  isStepForwardLocked,
   makeRect,
   parsePlacement,
   resolveSide,
+  shouldShowNextButton,
 } from './position';
 export {
   getCompletionKey,

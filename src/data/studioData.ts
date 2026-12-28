@@ -1,4 +1,4 @@
-import type { TourStep } from '../../packages/luma-tour/src/types';
+import type { TourStep } from '../../packages/luma-tour/src/index';
 
 export interface StudioDemoStep extends TourStep {
   target: string;
@@ -148,6 +148,27 @@ export const API_REFERENCE_ROWS: ApiOptionRow[] = [
   },
   {
     category: 'Step Options',
+    name: 'requireTargetClick',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: 'Blocks outside clicks, ArrowRight, and forward dots, auto-hides Next, and advances only when the highlighted element is clicked.',
+  },
+  {
+    category: 'Step Options',
+    name: 'showNext',
+    type: 'boolean',
+    defaultValue: 'true (false when requireTargetClick)',
+    description: 'Controls visibility of the primary Next/Done button globally or per step.',
+  },
+  {
+    category: 'Step Options',
+    name: 'advanceDelay',
+    type: 'number',
+    defaultValue: '120',
+    description: 'Delay in milliseconds before advancing after the user clicks or triggers advanceOn.',
+  },
+  {
+    category: 'Step Options',
     name: 'advanceOn',
     type: '{ selector?: string; event: "click" | "input" | "change" | "submit" }',
     defaultValue: 'undefined',
@@ -273,6 +294,19 @@ export const API_RECIPES = [
     const value = document.querySelector('#project-name-input')?.value ?? '';
     return value.trim().length >= 3;
   },
+}`,
+  },
+  {
+    title: 'Require clicking Cancel / target button (no Next)',
+    code: `{
+  id: 'exit-modal',
+  target: '#cancel-btn',
+  title: 'Exit Modal',
+  description: 'You can cancel any time to discard changes and return to the list.',
+  requireTargetClick: true,
+  advanceDelay: 120,
+  showBack: true,
+  labels: { back: 'Previous' },
 }`,
   },
   {

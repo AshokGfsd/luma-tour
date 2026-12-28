@@ -19,13 +19,11 @@ export function PackageView() {
 
   const totalBytes = PACKAGE_FILES.reduce((sum, f) => sum + f.bytes, 0);
 
-  const publishCommands = `unzip luma-tour-1.0.0.zip
-cd luma-tour
-npm install
-npm run test
-npm run build
-npm login
-npm publish --access public`;
+  const installCommands = `npm install luma-tour
+# or with pnpm / yarn / bun
+pnpm add luma-tour
+yarn add luma-tour
+bun add luma-tour`;
 
   const handleDownloadZip = () => {
     const blob = createZipBlob(
@@ -34,7 +32,7 @@ npm publish --access public`;
         content: file.content,
       }))
     );
-    triggerDownload(blob, 'luma-tour-1.0.0.zip');
+    triggerDownload(blob, 'luma-tour-1.1.0.zip');
     setDownloaded(true);
     window.setTimeout(() => setDownloaded(false), 2000);
   };
@@ -52,7 +50,7 @@ npm publish --access public`;
 
   const handleCopyPublish = async () => {
     try {
-      await navigator.clipboard.writeText(publishCommands);
+      await navigator.clipboard.writeText(installCommands);
       setCopiedCmd(true);
       window.setTimeout(() => setCopiedCmd(false), 1500);
     } catch {
@@ -65,30 +63,42 @@ npm publish --access public`;
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl space-y-2">
           <h1 className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-[-0.025em] text-white">
-            Publishable npm package
+            luma-tour v1.1.0 ready
           </h1>
           <p className="text-sm leading-relaxed text-[#9ca3af]">
-            Complete standalone <code className="text-[#d4d8e0]">luma-tour</code> repository with
-            ESM, CommonJS, TypeScript declarations, React bindings, CSS stylesheet, build script, and
-            unit tests.
+            Adds <code className="text-[#d4d8e0]">requireTargetClick</code>,{' '}
+            <code className="text-[#d4d8e0]">showNext</code>, and{' '}
+            <code className="text-[#d4d8e0]">advanceDelay</code>. The playground runs this v1.1.0
+            build live—download the zip to publish the update to npm.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDownloadZip}
-          className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[#f3f4f6] px-4 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:bg-white active:scale-[0.98]"
-        >
-          {downloaded ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-          {downloaded ? 'Downloaded luma-tour-1.0.0.zip' : 'Download package (.zip)'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href="https://www.npmjs.com/package/luma-tour"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#f3f4f6] px-4 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:bg-white active:scale-[0.98]"
+          >
+            View on npmjs.com
+          </a>
+
+          <button
+            type="button"
+            onClick={handleDownloadZip}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#202227] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2a2d34] active:scale-[0.98]"
+          >
+            {downloaded ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+            {downloaded ? 'Downloaded luma-tour-1.1.0.zip' : 'Download source (.zip)'}
+          </button>
+        </div>
       </div>
 
       {/* Metadata Line */}
       <div className="flex flex-wrap items-center gap-2 text-xs text-[#9ca3af]">
         <span>Package: luma-tour</span>
         <span aria-hidden="true">·</span>
-        <span className="tabular-nums">Version 1.0.0</span>
+        <span className="tabular-nums">Version 1.1.0</span>
         <span aria-hidden="true">·</span>
         <span className="tabular-nums">{PACKAGE_FILES.length} source files</span>
         <span aria-hidden="true">·</span>
@@ -153,14 +163,14 @@ npm publish --access public`;
         </div>
       </div>
 
-      {/* Publish Checklist */}
+      {/* Install Card */}
       <div className="rounded-2xl border border-white/[0.08] bg-[#16171a] p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">Publish to npm in 6 commands</h2>
+            <h2 className="text-sm font-semibold text-white">Install in any project</h2>
             <p className="mt-0.5 text-xs text-[#9ca3af]">
-              Download the archive above, run the test suite and build, then publish under your npm
-              account.
+              Zero runtime dependencies with ESM, CommonJS, TypeScript types, and optional React
+              hooks.
             </p>
           </div>
           <button
@@ -177,7 +187,7 @@ npm publish --access public`;
           </button>
         </div>
         <pre className="overflow-x-auto rounded-xl border border-white/[0.06] bg-[#111214] p-4 font-mono text-xs leading-relaxed text-[#d4d8e0]">
-          <code>{publishCommands}</code>
+          <code>{installCommands}</code>
         </pre>
       </div>
     </div>

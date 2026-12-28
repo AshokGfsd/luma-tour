@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
-import { computeProgressPercent } from '../../packages/luma-tour/src/position';
-import type { ProgressStyle, TourTheme } from '../../packages/luma-tour/src/types';
+import { canJumpToStep, computeProgressPercent, isStepForwardLocked, shouldShowNextButton } from '../../packages/luma-tour/src/index';
+import type { ProgressStyle, TourTheme } from '../../packages/luma-tour/src/index';
 
 export interface PreviewPopoverProps {
   theme: TourTheme;
@@ -14,6 +14,8 @@ export interface PreviewPopoverProps {
   showBack: boolean;
   showSkip: boolean;
   showProgress: boolean;
+  showNext?: boolean;
+  requireTargetClick?: boolean;
   labels: { next: string; back: string; skip: string; done: string };
   arrowSide?: 'top' | 'bottom' | 'left' | 'right' | 'none';
   arrowAlignPx?: number | string;
@@ -37,6 +39,8 @@ export function TourPopoverPreview({
   showBack,
   showSkip,
   showProgress,
+  showNext,
+  requireTargetClick = false,
   labels,
   arrowSide = 'top',
   arrowAlignPx = '80%',
@@ -49,6 +53,8 @@ export function TourPopoverPreview({
 }: PreviewPopoverProps) {
   const isLast = stepIndex === totalSteps - 1;
   const isFirst = stepIndex === 0;
+  const nextVisible = shouldShowNextButton({ showNext, requireTargetClick }, true);
+  const forwardLocked = isStepForwardLocked({ requireTargetClick });
   const arrowSize = compact ? Math.min(theme.arrowSize, 9) : theme.arrowSize;
   const width = compact ? '100%' : `min(${theme.popoverWidth}px, 100%)`;
 
@@ -178,21 +184,31 @@ export function TourPopoverPreview({
             <div className="flex min-w-0 flex-1 items-center">
               {showProgress && progressStyle === 'dots' && (
                 <div className="flex items-center gap-[7px]" role="tablist" aria-label="Tour steps">
-                  {Array.from({ length: totalSteps }).map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => onStepClick?.(i)}
-                      aria-label={`Preview step ${i + 1} of ${totalSteps}`}
-                      aria-current={i === stepIndex ? 'step' : undefined}
-                      className="h-[6px] w-[6px] cursor-pointer rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{
-                        backgroundColor: i === stepIndex ? theme.accentColor : theme.mutedColor,
-                        transform: i === stepIndex ? 'scale(1.12)' : 'scale(1)',
-                        outlineColor: theme.ringColor,
-                      }}
-                    />
-                  ))}
+                  {Array.from({ length: totalSteps }).map((_, i) => {
+                    const lockedForward = forwardLocked && i > stepIndex;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={lockedForward}
+                        onClick={() => {
+                          if (canJumpToStep(stepIndex, i, { requireTargetClick })) {
+                            onStepClick?.(i);
+                          }
+                        }}
+                        aria-label={`Preview step ${i + 1} of ${totalSteps}`}
+                        aria-current={i === stepIndex ? 'step' : undefined}
+                        className={`h-[6px] w-[6px] rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                          lockedForward ? 'cursor-default opacity-40' : 'cursor-pointer'
+                        }`}
+                        style={{
+                          backgroundColor: i === stepIndex ? theme.accentColor : theme.mutedColor,
+                          transform: i === stepIndex ? 'scale(1.12)' : 'scale(1)',
+                          outlineColor: theme.ringColor,
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
 
@@ -248,20 +264,22 @@ export function TourPopoverPreview({
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={onNext}
-                className="cursor-pointer whitespace-nowrap rounded-[10px] font-semibold leading-none transition-colors active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  backgroundColor: theme.buttonBg,
-                  color: theme.buttonText,
-                  fontSize: compact ? '12.5px' : '13.5px',
-                  padding: compact ? '8px 14px' : '10px 18px',
-                  outlineColor: theme.ringColor,
-                }}
-              >
-                {isLast ? labels.done : labels.next}
-              </button>
+              {nextVisible && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="cursor-pointer whitespace-nowrap rounded-[10px] font-semibold leading-none transition-colors active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: theme.buttonBg,
+                    color: theme.buttonText,
+                    fontSize: compact ? '12.5px' : '13.5px',
+                    padding: compact ? '8px 14px' : '10px 18px',
+                    outlineColor: theme.ringColor,
+                  }}
+                >
+                  {isLast ? labels.done : labels.next}
+                </button>
+              )}
             </div>
           </div>
         </div>

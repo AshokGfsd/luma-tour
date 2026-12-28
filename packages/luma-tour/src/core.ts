@@ -1,11 +1,14 @@
 import {
+  canJumpToStep,
   computePopoverPosition,
   computeProgressPercent,
   computeSpotlightRect,
   filterActiveSteps,
   getNextIndex,
   getPrevIndex,
+  isStepForwardLocked,
   makeRect,
+  shouldShowNextButton,
 } from './position';
 import {
   getSavedTourStep,
@@ -73,6 +76,7 @@ export class LumaTour {
 
   private rootEl: HTMLDivElement | null = null;
   private backdropEl: HTMLDivElement | null = null;
+  private shieldEls: HTMLDivElement[] = [];
   private svgMaskRect: SVGRectElement | null = null;
   private svgCutoutRect: SVGRectElement | null = null;
   private svgBgRect: SVGRectElement | null = null;
@@ -96,6 +100,7 @@ export class LumaTour {
       showClose: true,
       showBack: false,
       showSkip: false,
+      showNext: true,
       showTitle: true,
       showProgress: true,
       defaultPlacement: 'bottom',
@@ -374,6 +379,7 @@ export class LumaTour {
     this.rootEl?.remove();
     this.rootEl = null;
     this.backdropEl = null;
+    this.shieldEls = [];
     this.svgMaskRect = null;
     this.svgCutoutRect = null;
     this.svgBgRect = null;
@@ -511,11 +517,28 @@ export class LumaTour {
       if (event.target === svg || event.target === bgRect || event.target === backdrop) {
         if (behavior === 'close') {
           this.close('overlay');
-        } else if (behavior === 'next') {
+        } else if (behavior === 'next' && !isStepForwardLocked(this.getCurrentStep())) {
           void this.next();
         }
       }
     });
+
+    // Invisible 4-panel shield used during requireTargetClick so clicks outside the cutout are blocked
+    // while clicks inside the rounded spotlight hole hit the real target button directly.
+    const shields: HTMLDivElement[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const panel = document.createElement('div');
+      panel.className = 'lt-shield';
+      panel.style.display = 'none';
+      panel.addEventListener('click', (event) => {
+        event.stopPropagation();
+        event.preventDefault();
+        if (this.options.overlayClickBehavior === 'close' && !isStepForwardLocked(this.getCurrentStep())) {
+          this.close('overlay');
+        }
+      });
+      shields.push(panel);
+    }
 
     const ring = document.createElement('div');
     ring.className = 'lt-ring';
@@ -532,12 +555,16 @@ export class LumaTour {
     popover.appendChild(arrow);
 
     root.appendChild(backdrop);
+    for (const panel of shields) {
+      root.appendChild(panel);
+    }
     root.appendChild(ring);
     root.appendChild(popover);
     document.body.appendChild(root);
 
     this.rootEl = root;
     this.backdropEl = backdrop;
+    this.shieldEls = shields;
     this.svgMaskRect = maskWhite;
     this.svgCutoutRect = cutout;
     this.svgBgRect = bgRect;
@@ -696,10 +723,14 @@ export class LumaTour {
           const dot = document.createElement('button');
           dot.type = 'button';
           dot.className = `lt-dot${i === index ? ' lt-dot--active' : ''}`;
+          const lockedForward = isStepForwardLocked(step) && i > index;
+          if (lockedForward) {
+            dot.disabled = true;
+          }
           dot.setAttribute('aria-label', `Go to step ${i + 1} of ${total}`);
           dot.setAttribute('aria-current', i === index ? 'step' : 'false');
           dot.addEventListener('click', () => {
-            if (i !== this.currentIndex) {
+            if (canJumpToStep(this.currentIndex, i, step)) {
               void this.goTo(i, i > this.currentIndex ? 'next' : 'prev');
             }
           });
@@ -750,14 +781,16 @@ export class LumaTour {
       actions.appendChild(backBtn);
     }
 
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'lt-btn lt-btn--primary';
-    nextBtn.textContent = isLast
-      ? (step.doneLabel ?? this.labels.done)
-      : (step.nextLabel ?? this.labels.next);
-    nextBtn.addEventListener('click', () => void this.next());
-    actions.appendChild(nextBtn);
+    if (shouldShowNextButton(step, this.options.showNext !== false)) {
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'lt-btn lt-btn--primary';
+      nextBtn.textContent = isLast
+        ? (step.doneLabel ?? this.labels.done)
+        : (step.nextLabel ?? this.labels.next);
+      nextBtn.addEventListener('click', () => void this.next());
+      actions.appendChild(nextBtn);
+    }
 
     footer.appendChild(actions);
     content.appendChild(footer);
@@ -793,7 +826,9 @@ export class LumaTour {
 
     const hideOverlay = step.disableOverlay === true;
     this.backdropEl.style.opacity = hideOverlay ? '0' : '1';
-    const allowInteract = step.allowInteraction ?? this.options.allowInteraction ?? false;
+    const requireClick = step.requireTargetClick === true;
+    const allowInteract =
+      requireClick || (step.allowInteraction ?? this.options.allowInteraction ?? false);
     this.backdropEl.style.pointerEvents = hideOverlay || allowInteract ? 'none' : 'auto';
 
     let spotlight: RectBox | null = null;
@@ -821,12 +856,17 @@ export class LumaTour {
         this.svgCutoutRect.setAttribute('rx', String(radius));
         this.svgCutoutRect.setAttribute('ry', String(radius));
       }
+
+      // When requireTargetClick is active, surround the target hole with 4 blocking panels
+      // so ONLY the highlighted target button can be clicked.
+      this.updateShieldPanels(requireClick && !hideOverlay ? spotlight : null, viewport);
     } else {
       this.ringEl.style.opacity = '0';
       if (this.svgCutoutRect) {
         this.svgCutoutRect.setAttribute('width', '0');
         this.svgCutoutRect.setAttribute('height', '0');
       }
+      this.updateShieldPanels(null, viewport);
     }
 
     const popoverRect = this.popoverEl.getBoundingClientRect();
@@ -874,19 +914,62 @@ export class LumaTour {
     }
   }
 
+  private updateShieldPanels(hole: RectBox | null, viewport: { width: number; height: number }): void {
+    if (this.shieldEls.length !== 4) return;
+    if (!hole) {
+      for (const panel of this.shieldEls) {
+        panel.style.display = 'none';
+      }
+      return;
+    }
+
+    const top = Math.max(0, hole.top);
+    const left = Math.max(0, hole.left);
+    const right = Math.min(viewport.width, hole.right);
+    const bottom = Math.min(viewport.height, hole.bottom);
+
+    const rects = [
+      { top: 0, left: 0, width: viewport.width, height: top },
+      { top: bottom, left: 0, width: viewport.width, height: Math.max(0, viewport.height - bottom) },
+      { top, left: 0, width: left, height: Math.max(0, bottom - top) },
+      { top, left: right, width: Math.max(0, viewport.width - right), height: Math.max(0, bottom - top) },
+    ];
+
+    rects.forEach((r, idx) => {
+      const panel = this.shieldEls[idx];
+      panel.style.display = r.width > 0 && r.height > 0 ? 'block' : 'none';
+      panel.style.top = `${r.top}px`;
+      panel.style.left = `${r.left}px`;
+      panel.style.width = `${r.width}px`;
+      panel.style.height = `${r.height}px`;
+    });
+  }
+
   private bindAdvanceListener(step: TourStep, targetEl: HTMLElement | null): void {
-    if (!step.advanceOn) return;
-    const listenEl = step.advanceOn.selector
-      ? document.querySelector<HTMLElement>(step.advanceOn.selector)
+    const advanceConfig = step.advanceOn ?? (step.requireTargetClick ? { event: 'click' as const } : undefined);
+    if (!advanceConfig) return;
+    const listenEl = advanceConfig.selector
+      ? document.querySelector<HTMLElement>(advanceConfig.selector)
       : targetEl;
     if (!listenEl) return;
 
+    const delay = step.advanceDelay ?? 120;
+    let timerId: number | null = null;
     const handler = () => {
-      window.setTimeout(() => void this.next(), 120);
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        if (this.running && this.getCurrentStep() === step) {
+          void this.next();
+        }
+      }, delay);
     };
-    listenEl.addEventListener(step.advanceOn.event, handler, { once: true });
+    listenEl.addEventListener(advanceConfig.event, handler, { once: true });
     this.advanceCleanup = () => {
-      listenEl.removeEventListener(step.advanceOn!.event, handler);
+      listenEl.removeEventListener(advanceConfig.event, handler);
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
     };
   }
 
@@ -911,6 +994,7 @@ export class LumaTour {
       event.preventDefault();
       this.close('escape');
     } else if (event.key === 'ArrowRight') {
+      if (isStepForwardLocked(this.getCurrentStep())) return;
       event.preventDefault();
       void this.next();
     } else if (event.key === 'ArrowLeft') {

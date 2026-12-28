@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createTour, LumaTour } from '../packages/luma-tour/src/core';
-import { THEME_PRESETS } from '../packages/luma-tour/src/themes';
-import type { ThemePresetName, TourTheme } from '../packages/luma-tour/src/types';
+import { createTour, LumaTour, THEME_PRESETS } from '../packages/luma-tour/src/index';
+import type { ThemePresetName, TourTheme } from '../packages/luma-tour/src/index';
 import { CustomizerPanel, type TourBehaviorConfig } from './components/CustomizerPanel';
 import { DocsView } from './components/DocsView';
 import { EditorStage } from './components/EditorStage';
@@ -20,12 +19,14 @@ const DEFAULT_BEHAVIOR: TourBehaviorConfig = {
   showClose: true,
   showBack: false,
   showSkip: false,
+  showNext: true,
   showProgress: true,
   keyboard: true,
   overlayClickBehavior: 'close',
   loop: false,
   smoothScroll: true,
   allowInteraction: false,
+  requireTargetClick: false,
   rememberCompletion: false,
   labels: {
     next: 'Next',
@@ -81,6 +82,7 @@ export default function App() {
       showClose: DEFAULT_BEHAVIOR.showClose,
       showBack: DEFAULT_BEHAVIOR.showBack,
       showSkip: DEFAULT_BEHAVIOR.showSkip,
+      showNext: DEFAULT_BEHAVIOR.showNext,
       showProgress: DEFAULT_BEHAVIOR.showProgress,
       keyboard: DEFAULT_BEHAVIOR.keyboard,
       overlayClickBehavior: DEFAULT_BEHAVIOR.overlayClickBehavior,
@@ -124,6 +126,10 @@ export default function App() {
     if (!tourRef.current) return;
     tourRef.current.updateOptions({
       theme,
+      steps: DEMO_TOUR_STEPS.map((step) => ({
+        ...step,
+        requireTargetClick: behavior.requireTargetClick,
+      })),
       progressStyle: behavior.progressStyle,
       defaultPlacement: behavior.defaultPlacement,
       offset: behavior.offset,
@@ -131,12 +137,13 @@ export default function App() {
       showClose: behavior.showClose,
       showBack: behavior.showBack,
       showSkip: behavior.showSkip,
+      showNext: behavior.showNext,
       showProgress: behavior.showProgress,
       keyboard: behavior.keyboard,
       overlayClickBehavior: behavior.overlayClickBehavior,
       loop: behavior.loop,
       smoothScroll: behavior.smoothScroll,
-      allowInteraction: behavior.allowInteraction,
+      allowInteraction: behavior.allowInteraction || behavior.requireTargetClick,
       rememberCompletion: behavior.rememberCompletion,
       labels: behavior.labels,
     });
@@ -306,7 +313,9 @@ export default function App() {
               showClose={behavior.showClose}
               showBack={behavior.showBack}
               showSkip={behavior.showSkip}
+              showNext={behavior.showNext}
               showProgress={behavior.showProgress}
+              requireTargetClick={behavior.requireTargetClick}
               labels={behavior.labels}
               offset={behavior.offset}
               previewStepIndex={previewStepIndex}
@@ -351,6 +360,14 @@ export default function App() {
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#7c8392] sm:px-8">
           <span>Luma Tour — MIT Licensed npm package</span>
           <div className="flex items-center gap-5">
+            <a
+              href="https://www.npmjs.com/package/luma-tour"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap hover:text-white"
+            >
+              npm
+            </a>
             <button
               type="button"
               onClick={() => setView('docs')}
@@ -363,7 +380,7 @@ export default function App() {
               onClick={() => setView('package')}
               className="cursor-pointer whitespace-nowrap hover:text-white"
             >
-              Download Package
+              Package
             </button>
           </div>
         </div>

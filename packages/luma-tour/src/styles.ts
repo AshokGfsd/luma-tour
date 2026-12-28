@@ -60,6 +60,13 @@ export const LUMA_TOUR_CSS = `
   height: 100%;
 }
 
+.lt-shield {
+  position: fixed;
+  background: transparent;
+  pointer-events: auto;
+  cursor: default;
+}
+
 .lt-ring {
   position: fixed;
   pointer-events: none;
@@ -314,6 +321,11 @@ export const LUMA_TOUR_CSS = `
 .lt-dot--active {
   background: var(--lt-accent);
   transform: scale(1.12);
+}
+
+.lt-dot:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 .lt-bar-track {

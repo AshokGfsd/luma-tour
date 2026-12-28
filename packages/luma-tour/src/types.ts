@@ -75,6 +75,7 @@ export interface TourStep {
   showClose?: boolean;
   showBack?: boolean;
   showSkip?: boolean;
+  showNext?: boolean;
   showProgress?: boolean;
   /** Custom button label overrides for this step. */
   nextLabel?: string;
@@ -83,6 +84,15 @@ export interface TourStep {
   doneLabel?: string;
   /** Allow clicking/interacting directly with the highlighted target element. */
   allowInteraction?: boolean;
+  /**
+   * Require the user to click the highlighted target element to advance.
+   * Automatically enables target click-through (blocking clicks outside the cutout),
+   * hides the Next button unless showNext is explicitly true, blocks forward
+   * dot-jumping / ArrowRight bypass, and advances when the target is clicked.
+   */
+  requireTargetClick?: boolean;
+  /** Optional delay in milliseconds before auto-advancing after target click or advanceOn. */
+  advanceDelay?: number;
   /** Hide the dimmed backdrop overlay for this step. */
   disableOverlay?: boolean;
   /** Scroll the target element into view before displaying this step. */
@@ -202,6 +212,8 @@ export interface TourOptions {
   showBack?: boolean;
   /** Show Skip button to exit the tour early. */
   showSkip?: boolean;
+  /** Show Next / Done button by default. Can be overridden per step. */
+  showNext?: boolean;
   /** Show step title heading. */
   showTitle?: boolean;
   /** Show step progress indicator. */

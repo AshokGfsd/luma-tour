@@ -51,20 +51,31 @@ export function DocsView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-white/[0.1] bg-[#18191d] px-3 py-2 font-mono text-xs text-[#e5e7eb]">
-          <span>npm install luma-tour</span>
-          <button
-            type="button"
-            onClick={() => copyText('install', 'npm install luma-tour')}
-            aria-label="Copy install command"
-            className="ml-2 cursor-pointer text-[#8e95a2] transition-colors hover:text-white"
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 rounded-lg border border-white/[0.1] bg-[#18191d] px-3 py-2 font-mono text-xs text-[#e5e7eb]">
+            <span>npm install luma-tour</span>
+            <button
+              type="button"
+              onClick={() => copyText('install', 'npm install luma-tour')}
+              aria-label="Copy install command"
+              className="ml-2 cursor-pointer text-[#8e95a2] transition-colors hover:text-white"
+            >
+              {copiedId === 'install' ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          <a
+            href="https://www.npmjs.com/package/luma-tour"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center whitespace-nowrap rounded-lg border border-white/[0.1] bg-[#202227] px-3 py-2 text-xs font-medium text-[#e5e7eb] transition-colors hover:border-white/20 hover:text-white"
           >
-            {copiedId === 'install' ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
-          </button>
+            View on npm
+          </a>
         </div>
       </div>
 
@@ -141,7 +152,7 @@ export function DocsView() {
       {/* Practical Recipes */}
       <div className="space-y-4 pt-2">
         <h2 className="text-lg font-semibold text-white">Common recipes</h2>
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {API_RECIPES.map((recipe, idx) => {
             const id = `recipe-${idx}`;
             return (

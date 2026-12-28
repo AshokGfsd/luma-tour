@@ -235,6 +235,42 @@ export function computeProgressPercent(currentIndex: number, total: number): num
   return Math.round((clamped / total) * 100);
 }
 
+/**
+ * Returns true when forward navigation (ArrowRight, overlay 'next', forward dot jump)
+ * must be blocked because the user is required to click the highlighted target element.
+ */
+export function isStepForwardLocked(step?: Pick<TourStep, 'requireTargetClick'> | null): boolean {
+  return step?.requireTargetClick === true;
+}
+
+/**
+ * Determines whether the primary Next / Done button should be rendered for a step.
+ * Automatically returns false when requireTargetClick is enabled unless step.showNext is explicitly true.
+ */
+export function shouldShowNextButton(
+  step: Pick<TourStep, 'showNext' | 'requireTargetClick'>,
+  defaultShowNext = true
+): boolean {
+  if (typeof step.showNext === 'boolean') return step.showNext;
+  if (step.requireTargetClick) return false;
+  return defaultShowNext !== false;
+}
+
+/**
+ * Determines whether clicking a progress dot to jump from currentIndex to targetIndex is permitted.
+ */
+export function canJumpToStep(
+  currentIndex: number,
+  targetIndex: number,
+  currentStep?: Pick<TourStep, 'requireTargetClick'> | null
+): boolean {
+  if (targetIndex === currentIndex) return false;
+  if (isStepForwardLocked(currentStep) && targetIndex > currentIndex) {
+    return false;
+  }
+  return true;
+}
+
 export interface SnippetConfig {
   theme: TourTheme;
   options: Pick<
@@ -245,6 +281,7 @@ export interface SnippetConfig {
     | 'showBack'
     | 'showSkip'
     | 'showTitle'
+    | 'showNext'
     | 'showProgress'
     | 'defaultPlacement'
     | 'offset'
@@ -262,6 +299,7 @@ export interface SnippetConfig {
     target: string;
     title: string;
     description: string;
+    requireTargetClick?: boolean;
   }>;
 }
 
@@ -312,6 +350,7 @@ const tour = createTour({
   showBack: ${options.showBack ?? false},
   showSkip: ${options.showSkip ?? false},
   showTitle: ${options.showTitle ?? true},
+  showNext: ${options.showNext ?? true},
   showProgress: ${options.showProgress ?? true},
   keyboard: ${options.keyboard ?? true},
   overlayClickBehavior: '${options.overlayClickBehavior ?? 'close'}',
@@ -361,6 +400,7 @@ export function App() {
       showClose={${options.showClose ?? true}}
       showBack={${options.showBack ?? false}}
       showSkip={${options.showSkip ?? false}}
+      showNext={${options.showNext ?? true}}
       keyboard={${options.keyboard ?? true}}
       overlayClickBehavior="${options.overlayClickBehavior ?? 'close'}"
       rememberCompletion={${options.rememberCompletion ?? true}}

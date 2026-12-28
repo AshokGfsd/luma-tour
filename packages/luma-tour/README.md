@@ -86,6 +86,25 @@ export function App() {
 }
 ```
 
+## Require Target Click (Force User Action)
+
+On interactive steps where users must click the highlighted button to advance (no Next button shown), set `requireTargetClick: true`. Outside clicks, `ArrowRight`, and forward progress dot jumps are blocked while clicks on the highlighted target advance the tour automatically.
+
+```ts
+{
+  id: 'exit-modal',
+  target: '#cancel-btn',
+  title: 'Exit Modal',
+  description: 'You can cancel any time to discard changes and return to the list.',
+  requireTargetClick: true,
+  advanceDelay: 120,
+  showBack: true,
+  labels: { back: 'Previous' },
+}
+```
+
+Use `showNext: false` on a step (or at the top level) if you only want to hide the Next button without blocking other navigation, or `showNext: true` to explicitly keep Next visible alongside `requireTargetClick: true`.
+
 ## Publishing to npm
 
 ```bash

@@ -1,6 +1,6 @@
 import { Check, Play } from 'lucide-react';
-import { THEME_PRESETS } from '../../packages/luma-tour/src/themes';
-import type { ThemePresetName } from '../../packages/luma-tour/src/types';
+import { THEME_PRESETS } from '../../packages/luma-tour/src/index';
+import type { ThemePresetName } from '../../packages/luma-tour/src/index';
 import { TourPopoverPreview } from './TourPopoverPreview';
 
 interface ThemesViewProps {

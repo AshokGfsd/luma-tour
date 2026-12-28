@@ -8,16 +8,9 @@ import {
   Smartphone,
   Wand2,
 } from 'lucide-react';
-import {
-  computePopoverPosition,
-  makeRect,
-} from '../../packages/luma-tour/src/position';
+import { computePopoverPosition, makeRect } from '../../packages/luma-tour/src/index';
 import { DEMO_TOUR_STEPS } from '../data/studioData';
-import type {
-  Placement,
-  ProgressStyle,
-  TourTheme,
-} from '../../packages/luma-tour/src/types';
+import type { Placement, ProgressStyle, TourTheme } from '../../packages/luma-tour/src/index';
 import { TourPopoverPreview } from './TourPopoverPreview';
 
 interface EditorStageProps {
@@ -28,7 +21,9 @@ interface EditorStageProps {
   showClose: boolean;
   showBack: boolean;
   showSkip: boolean;
+  showNext: boolean;
   showProgress: boolean;
+  requireTargetClick: boolean;
   labels: { next: string; back: string; skip: string; done: string };
   offset: number;
   previewStepIndex: number;
@@ -47,7 +42,9 @@ export function EditorStage({
   showClose,
   showBack,
   showSkip,
+  showNext,
   showProgress,
+  requireTargetClick,
   labels,
   offset,
   previewStepIndex,
@@ -133,7 +130,7 @@ export function EditorStage({
 
   useLayoutEffect(() => {
     recomputePreviewPos();
-  }, [recomputePreviewPos, viewportMode, popoverHidden, showBack, showSkip, showTitle, showProgress, progressStyle]);
+  }, [recomputePreviewPos, viewportMode, popoverHidden, showBack, showSkip, showNext, showTitle, showProgress, progressStyle, requireTargetClick]);
 
   useEffect(() => {
     const onResize = () => recomputePreviewPos();
@@ -238,7 +235,12 @@ export function EditorStage({
               type="button"
               data-tour="layers-btn"
               onClick={() => {
-                setPreviewStepIndex(1);
+                if (isLiveTourActive) return;
+                if (requireTargetClick && previewStepIndex === 1) {
+                  setPreviewStepIndex((previewStepIndex + 1) % DEMO_TOUR_STEPS.length);
+                } else {
+                  setPreviewStepIndex(1);
+                }
                 setPopoverHidden(false);
               }}
               className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.1] bg-[#22242a] px-3 py-1.5 text-xs font-medium text-[#c8cdd6] transition-all hover:text-white"
@@ -252,7 +254,12 @@ export function EditorStage({
               type="button"
               data-tour="edit-btn"
               onClick={() => {
-                setPreviewStepIndex(0);
+                if (isLiveTourActive) return;
+                if (requireTargetClick && previewStepIndex === 0) {
+                  setPreviewStepIndex((previewStepIndex + 1) % DEMO_TOUR_STEPS.length);
+                } else {
+                  setPreviewStepIndex(0);
+                }
                 setPopoverHidden(false);
               }}
               className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.14] bg-[#232429] px-3.5 py-1.5 text-xs font-medium text-[#d4d8e0] transition-all hover:text-white ${
@@ -270,7 +277,12 @@ export function EditorStage({
               type="button"
               data-tour="publish-btn"
               onClick={() => {
-                setPreviewStepIndex(3);
+                if (isLiveTourActive) return;
+                if (requireTargetClick && previewStepIndex === 3) {
+                  setPreviewStepIndex((previewStepIndex + 1) % DEMO_TOUR_STEPS.length);
+                } else {
+                  setPreviewStepIndex(3);
+                }
                 setPopoverHidden(false);
               }}
               className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-[#2a2d35] px-3 py-1.5 text-xs font-medium text-white transition-all hover:bg-[#343842]"
@@ -302,7 +314,13 @@ export function EditorStage({
           <div
             data-tour="canvas-stage"
             onClick={() => {
-              if (popoverHidden) setPopoverHidden(false);
+              if (popoverHidden) {
+                setPopoverHidden(false);
+                return;
+              }
+              if (!isLiveTourActive && requireTargetClick && previewStepIndex === 2) {
+                setPreviewStepIndex((previewStepIndex + 1) % DEMO_TOUR_STEPS.length);
+              }
             }}
             className={`relative mx-auto mt-10 flex flex-col gap-5 rounded-xl border border-white/[0.07] bg-[#1a1b1f] p-6 transition-all duration-300 ${
               viewportMode === 'mobile' ? 'max-w-[360px]' : 'w-full'
@@ -395,7 +413,9 @@ export function EditorStage({
                 showClose={showClose}
                 showBack={showBack}
                 showSkip={showSkip}
+                showNext={showNext}
                 showProgress={showProgress}
+                requireTargetClick={requireTargetClick}
                 labels={labels}
                 arrowSide={popPos.arrowSide}
                 arrowAlignPx={popPos.arrowOffset}
