@@ -2,6 +2,15 @@
   "name": "luma-tour",
   "version": "1.1.0",
   "description": "Zero-dependency product tour & onboarding library with ambient glow popovers, spotlight rings, full theming, React bindings, and accessibility.",
+  "homepage": "https://ashokgfsd.github.io/luma-tour/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AshokGfsd/luma-tour.git",
+    "directory": "packages/luma-tour"
+  },
+  "bugs": {
+    "url": "https://github.com/AshokGfsd/luma-tour/issues"
+  },
   "type": "module",
   "license": "MIT",
   "author": "",
